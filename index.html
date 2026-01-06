@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Clock Neon</title>
+<style>
+:root{
+  --time-font:'Arial',sans-serif;
+  --date-font:'Arial',sans-serif;
+  --day-font:'Arial',sans-serif;
+  --time-color:#fff;
+  --date-color:#fff;
+  --day-color:#fff;
+  --time-size:90px;
+  --date-size:28px;
+  --day-size:28px;
+  --bg-color:#000;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
+
+body{
+  height:100vh;
+  background:var(--bg-color);
+  color:white;
+  overflow:hidden;
+}
+
+#bg{
+  position:fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  background-color:var(--bg-color);
+  z-index:-1;
+  transition:.5s;
+}
+
+/* ===== CLOCK ===== */
+#clockBox{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  user-select:none;
+  text-align:center;
+}
+
+#time {
+  font-size: var(--time-size);
+  color: var(--time-color);
+  font-family: var(--time-font);
+  margin-bottom: 0px; /* تقليل المسافة بين الساعة والتاريخ هنا */
+  line-height: 1;
+}
+
+#date {
+  line-height: 1; /* إضافة هذا السطر */
+}
+
+.neon{
+  text-shadow:
+    0 0 5px var(--color),
+    0 0 10px var(--color),
+    0 0 20px var(--color),
+    0 0 40px var(--color),
+    0 0 80px var(--color);
+}
+
+/* ===== PANEL ===== */
+#panel{
+  position:absolute;
+  right:0;
+  top:0;
+  width:300px;
+  height:100%;
+  background:rgba(20,20,20,0.9);
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  overflow-y:auto;
+  backdrop-filter:blur(10px);
+  border-left:2px solid #0ff;
+  box-shadow: -4px 0 20px rgba(0,255,255,0.2);
+  transition:0.3s;
+}
+
+.panel-section{
+  background:rgba(0,0,0,0.5);
+  padding:12px;
+  border-radius:12px;
+  border:1px solid rgba(0,255,255,0.3);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.panel-section label{
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:4px;
+}
+
+input[type=color], input[type=range], input[type=checkbox], input[type=file]{
+  padding:8px;
+  border-radius:8px;
+  border:none;
+  background:#111;
+  color:white;
+  cursor:pointer;
+  transition:0.2s;
+    }
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 8px;
+  /* اللون الأول هو لون الجزء الممتلئ، والثاني هو لون الجزء الفارغ */
+  background: linear-gradient(to left, #0ff 0%, #0ff 50%, #111 50%, #111 100%);
+  outline: none;
+  transition: 0.2s;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 10px #0ff;
+}
+
+input[type=color]:hover, input[type=range]:hover, input[type=file]:hover{
+  filter:brightness(1.2);
+}
+
+button{
+  padding:10px;
+  border-radius:10px;
+  background:linear-gradient(45deg,#0ff,#08f);
+  border:none;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover{
+  background:linear-gradient(45deg,#08f,#0ff);
+  transform:scale(1.05);
+}
+
+/* الصور */
+#imgList{display:flex;flex-direction:column;gap:6px}
+.imgItem{
+  display:flex;justify-content:space-between;font-size:12px;background:rgba(0,0,0,0.6);padding:5px;border-radius:6px;
+}
+.imgItem button{
+  background:white;border:none;color:white;padding:2px 6px;border-radius:4px;cursor:pointer;
+}
+
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+
+<div id="panel">
+  <!-- خلفية -->
+  <div class="panel-section">
+    <label>لون الخلفية</label>
+    <input type="color" id="bgColor" value="#000000">
+  </div>
+
+  <!-- الوقت -->
+  <div class="panel-section">
+    <label>الوقت</label>
+    لون <input type="color" id="timeColor" value="#ffffff">
+    حجم <input type="range" id="timeSize" min="50" max="345" value="90">
+    تحميل خط <input type="file" id="timeFontFile" accept=".ttf,.otf">
+  </div>
+
+  <!-- التاريخ -->
+  <div class="panel-section">
+    <label>التاريخ</label>
+    لون <input type="color" id="dateColor" value="#ffffff">
+    حجم <input type="range" id="dateSize" min="18" max="100" value="28">
+    تحميل خط <input type="file" id="dateFontFile" accept=".ttf,.otf">
+  </div>
+
+  <!-- اسم اليوم -->
+  <div class="panel-section">
+    <label>اسم اليوم</label>
+    لون <input type="color" id="dayColor" value="#ffffff">
+    حجم <input type="range" id="daySize" min="18" max="100" value="28">
+    تحميل خط <input type="file" id="dayFontFile" accept=".ttf,.otf">
+  </div>
+
+  <!-- الصور -->
+  <div class="panel-section">
+    <label>خلفية إضافية</label>
+    <input type="file" id="bgInput" accept="image/*">
+    <label>الصور المضافة</label>
+    <div id="imgList"></div>
+    <div class="hidden" id="intervalBox">
+      زمن تغيير الخلفية:  <input type="number" id="minInput" value="0">
+      دقائق <input type="number" id="secInput" value="10">
+        ثواني
+    </div>
+  </div>
+
+  <!-- النيون -->
+  <div class="panel-section">
+    <label>تفعيل تأثير النيون</label>
+    <input type="checkbox" id="neonToggle">
+  </div>
+
+  <button id="hideBtn">إخفاء الإعدادات</button>
+</div>
+
+<div id="clockBox">
+  <div id="time"></div>
+  <div id="date">
+    <span id="dateText"></span>
+    <span id="dayText"></span>
+  </div>
+</div>
+
+<script>
+/* ===== CLOCK ===== */
+const time=document.getElementById("time");
+const dateText=document.getElementById("dateText");
+const dayText=document.getElementById("dayText");
+const daysAr=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+function updateClock(){
+  const d=new Date();
+  time.textContent=d.toLocaleTimeString("en-GB");
+  dateText.textContent=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ,`;
+  dayText.textContent=daysAr[d.getDay()];
+}
+setInterval(updateClock,1000);
+updateClock();
+
+/* ===== COLORS & SIZE ===== */
+const timeColorInput = document.getElementById("timeColor");
+const dateColorInput = document.getElementById("dateColor");
+const dayColorInput = document.getElementById("dayColor");
+
+const timeSizeInput = document.getElementById("timeSize");
+const dateSizeInput = document.getElementById("dateSize");
+const daySizeInput = document.getElementById("daySize");
+
+const bgColorInput = document.getElementById("bgColor");
+
+function applyColors(){
+  time.style.color = timeColorInput.value;
+  dateText.style.color = dateColorInput.value;
+  dayText.style.color = dayColorInput.value;
+}
+function applySizes(){
+  time.style.fontSize = timeSizeInput.value + "px";
+  dateText.style.fontSize = dateSizeInput.value + "px";
+  dayText.style.fontSize = daySizeInput.value + "px";
+}
+
+timeColorInput.oninput = ()=> { applyColors(); applyNeonIfOn(); }
+dateColorInput.oninput = ()=> { applyColors(); applyNeonIfOn(); }
+dayColorInput.oninput = ()=> { applyColors(); applyNeonIfOn(); }
+
+timeSizeInput.oninput = applySizes;
+dateSizeInput.oninput = applySizes;
+daySizeInput.oninput = applySizes;
+
+bgColorInput.oninput = e => document.getElementById("bg").style.backgroundColor = e.target.value;
+
+window.addEventListener("load", ()=>{
+  applyColors();
+  applySizes();
+  document.getElementById("bg").style.backgroundColor = bgColorInput.value;
+});
+
+/* ===== FONTS ===== */
+function loadLocalFont(file, element, key){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const fontName = "font"+Date.now();
+    const f = new FontFace(fontName, `url(${e.target.result})`);
+    f.load().then(ff=>{
+      document.fonts.add(ff);
+      element.style.fontFamily = fontName;
+      localStorage.setItem(key, fontName);
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById("timeFontFile").onchange=e=>loadLocalFont(e.target.files[0], time, "timeFont");
+document.getElementById("dateFontFile").onchange=e=>loadLocalFont(e.target.files[0], dateText, "dateFont");
+document.getElementById("dayFontFile").onchange=e=>loadLocalFont(e.target.files[0], dayText, "dayFont");
+
+window.addEventListener("load", ()=>{
+  const tf = localStorage.getItem("timeFont");
+  const df = localStorage.getItem("dateFont");
+  const dfy = localStorage.getItem("dayFont");
+  
+  if(tf) time.style.fontFamily = tf;
+  if(df) dateText.style.fontFamily = df;
+  if(dfy) dayText.style.fontFamily = dfy;
+});
+
+/* ===== BACKGROUNDS ===== */
+let images=[],index=0,interval=null;
+const bgInputElem=document.getElementById("bgInput");
+const imgListElem=document.getElementById("imgList");
+const intervalBoxElem=document.getElementById("intervalBox");
+const minInputElem=document.getElementById("minInput");
+const secInputElem=document.getElementById("secInput");
+
+bgInputElem.onchange=()=>{
+  const f=bgInputElem.files[0];
+  if(!f) return;
+  images.push(URL.createObjectURL(f));
+  document.getElementById("bg").style.backgroundImage=`url(${images[0]})`;
+  refreshList();
+  intervalBoxElem.classList.toggle("hidden",images.length<=1);
+  if(images.length>1) startInterval();
+};
+
+function refreshList(){
+  imgListElem.innerHTML="";
+  images.forEach((src,i)=>{
+    const div=document.createElement("div");
+    div.className="imgItem";
+    div.innerHTML=`صورة ${i+1} <button>❌</button>`;
+    div.querySelector("button").onclick=()=>{
+      images.splice(i,1);
+      refreshList();
+      document.getElementById("bg").style.backgroundImage=images.length?`url(${images[0]})`:"none";
+      intervalBoxElem.classList.toggle("hidden",images.length<=1);
+      clearInterval(interval);
+      if(images.length>1) startInterval();
+    };
+    imgListElem.appendChild(div);
+  });
+}
+
+function getIntervalMs(){
+  return ((+minInputElem.value||0)*60 + (+secInputElem.value||1))*1000;
+}
+
+function startInterval(){
+  clearInterval(interval);
+  interval=setInterval(()=>{
+    index=(index+1)%images.length;
+    document.getElementById("bg").style.backgroundImage=`url(${images[index]})`;
+  },getIntervalMs());
+}
+
+minInputElem.oninput = secInputElem.oninput = ()=> images.length>1 && startInterval();
+
+/* ===== FULLSCREEN ===== */
+const panel=document.getElementById("panel");
+document.getElementById("hideBtn").onclick=()=>{
+  panel.style.display="none";
+  document.documentElement.requestFullscreen();
+};
+document.ondblclick=()=>{
+  if(document.fullscreenElement){
+    document.exitFullscreen();
+    panel.style.display="flex";
+  }
+};
+
+/* ===== NEON ===== */
+const neonToggle=document.getElementById("neonToggle");
+
+function applyNeonIfOn(){
+  if(neonToggle.checked){
+    time.style.textShadow = `0 0 5px ${timeColorInput.value},0 0 10px ${timeColorInput.value},0 0 20px ${timeColorInput.value},0 0 40px ${timeColorInput.value},0 0 80px ${timeColorInput.value}`;
+    dateText.style.textShadow = `0 0 5px ${dateColorInput.value},0 0 10px ${dateColorInput.value},0 0 20px ${dateColorInput.value},0 0 40px ${dateColorInput.value},0 0 80px ${dateColorInput.value}`;
+    dayText.style.textShadow = `0 0 5px ${dayColorInput.value},0 0 10px ${dayColorInput.value},0 0 20px ${dayColorInput.value},0 0 40px ${dayColorInput.value},0 0 80px ${dayColorInput.value}`;
+  } else {
+    time.style.textShadow = "none";
+    dateText.style.textShadow = "none";
+    dayText.style.textShadow = "none";
+  }
+}
+
+neonToggle.onchange = applyNeonIfOn;
+function updateSliderColor(el) {
+  const min = el.min || 0;
+  const max = el.max || 100;
+  const val = el.value;
+  // حساب النسبة المئوية
+  const percent = (val - min) / (max - min) * 100;
+  
+  // تحديث الخلفية (بما أن الصفحة RTL استخدمنا to left)
+  el.style.background = `linear-gradient(to left, #0ff ${percent}%, #111 ${percent}%)`;
+}
+
+// تطبيق التأثير على كل السلايدرات الموجودة
+const allSliders = document.querySelectorAll('input[type=range]');
+allSliders.forEach(slider => {
+  // تحديث اللون عند التحريك
+  slider.addEventListener('input', function() {
+    updateSliderColor(this);
+  });
+  // تحديث اللون عند التشغيل لأول مرة
+  updateSliderColor(slider);
+});    
+</script>
+
+</body>
+</html>
