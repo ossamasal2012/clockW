@@ -180,7 +180,7 @@ button:hover{
   <div class="panel-section">
     <label>الوقت</label>
     لون <input type="color" id="timeColor" value="#ffffff">
-    حجم <input type="range" id="timeSize" min="50" max="345" value="90">
+    حجم <input type="range" id="timeSize" min="50" max="270" value="90">
     تحميل خط <input type="file" id="timeFontFile" accept=".ttf,.otf">
   </div>
 
@@ -232,18 +232,41 @@ button:hover{
 
 <script>
 /* ===== CLOCK ===== */
-const time=document.getElementById("time");
-const dateText=document.getElementById("dateText");
-const dayText=document.getElementById("dayText");
-const daysAr=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+/* ===== CLOCK ===== */
+const time = document.getElementById("time");
+const dateText = document.getElementById("dateText");
+const dayText = document.getElementById("dayText");
+const daysAr = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
-function updateClock(){
-  const d=new Date();
-  time.textContent=d.toLocaleTimeString("en-GB");
-  dateText.textContent=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ,`;
-  dayText.textContent=daysAr[d.getDay()];
+function updateClock() {
+    const d = new Date();
+    let h = d.getHours();
+    let m = d.getMinutes();
+    let s = d.getSeconds();
+
+    // 1. تحديد AM أو PM
+    let period = h >= 12 ? "PM" : "AM";
+
+    // 2. تحويل الساعة لنظام 12
+    h = h % 12;
+    h = h ? h : 12; // الساعة 0 تصبح 12
+
+    // 3. إضافة صفر للأرقام الفردية
+    h = h < 10 ? "0" + h : h;
+    m = m < 10 ? "0" + m : m;
+    s = s < 10 ? "0" + s : s;
+
+    // 4. عرض الوقت مع تصغير AM/PM باستخدام وسم small
+    // استخدمنا innerHTML هنا ليعمل وسم small
+    time.innerHTML = `${h}:${m}:${s} <small style="font-size: 0.3em; vertical-align: middle; opacity: 0.8;">${period}</small>`;
+
+    // 5. تحديث التاريخ واليوم
+    dateText.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ,`;
+    dayText.textContent = daysAr[d.getDay()];
 }
-setInterval(updateClock,1000);
+
+// تفعيل تحديث الساعة كل ثانية (هذا السطر ضروري جداً)
+setInterval(updateClock, 1000);
 updateClock();
 
 /* ===== COLORS & SIZE ===== */
